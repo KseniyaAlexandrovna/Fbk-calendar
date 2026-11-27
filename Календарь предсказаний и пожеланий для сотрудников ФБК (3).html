@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0052A5" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Календарь ФБК" />
+  <title>Календарь предсказаний и пожеланий для сотрудников ФБК</title>
+  <link rel="apple-touch-icon" id="appleTouchIcon" href="" />
+  <link rel="icon" type="image/png" id="faviconLink" href="" />
+  <link rel="manifest" id="manifestLink" href="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-grad: linear-gradient(145deg, #0b1936 0%, #102a5c 50%, #173d82 100%);
+      --card-bg: rgba(15, 23, 42, 0.28);
+      --card-border: rgba(255, 255, 255, 0.28);
+      --accent: #e0f2fe;
+      --accent-strong: #0052a5;
+      --text-main: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.86);
+      --today-glow: 0 0 24px rgba(255, 255, 255, 0.82);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      overflow-x: hidden;
+      transition: background 0.65s ease;
+    }
+
+    #particlesCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Экран первого входа (показывается только 1 раз на устройстве) */
+    .onboarding {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: linear-gradient(155deg, #081229 0%, #0e2452 55%, #0052a5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .onboarding.hidden {
+      display: none;
+    }
+
+    .onb-card {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 28px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+    }
+
+    .onb-logo-wrap {
+      width: 108px;
+      height: 108px;
+      margin: 0 auto 16px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      background: #ffffff;
+    }
+
+    .onb-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .onb-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      line-height: 1.25;
+    }
+
+    .onb-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 0 0 20px;
+      line-height: 1.45;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 14px;
+      user-select: text;
+    }
+
+    .input-field::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .bday-picker-box {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .bday-picker-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+
+    .bday-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+    }
+
+    .select-field {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(16, 36, 77, 0.88);
+      color: #ffffff;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px;
+      padding-right: 34px;
+    }
+
+    .gender-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .gender-btn {
+      padding: 13px 10px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .gender-btn.active {
+      background: #ffffff;
+      color: #0052a5;
+      border-color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 100%);
+      color: #00448a;
+      font-size: 16px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      transition: transform 0.15s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Шапка приложения */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mini-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      background: #fff;
+    }
+
+    .brand-mini-icon img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .brand-texts {
+      min-width: 0;
+    }
+
+    .brand-texts h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      line-height: 1.25;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    }
+
+    .brand-texts p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Баннер сезона / праздника */
+    .theme-banner {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .theme-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .theme-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+    }
+
+    .theme-headline {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .today-quick-btn {
+      padding: 10px 14px;
+      border-radius: 13px;
+      border: none;
+      background: #ffffff;
+      color: #00448a;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+    }
+
+    /* Навигация по месяцам */
+    .month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .month-title {
+      font-size: 18px;
+      font-weight: 800;
+      text-transform: capitalize;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .nav-arrows {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Сетка календаря */
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1 / 1.08;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border: none;
+      pointer-events: none;
+    }
+
+    .day-cell:active:not(.locked) {
+      transform: scale(0.94);
+    }
+
+    .day-num {
+      font-size: 15px;
+      font-weight: 800;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .day-icon {
+      font-size: 13px;
+      margin-top: 2px;
+      line-height: 1;
+    }
+
+    .day-cell.opened {
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .day-cell.holiday {
+      border-color: rgba(250, 204, 21, 0.85);
+      background: linear-gradient(145deg, rgba(250, 204, 21, 0.28), rgba(15, 23, 42, 0.28));
+    }
+
+    .day-cell.today {
+      border: 2px solid #ffffff;
+      box-shadow: var(--today-glow);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.34), rgba(15, 23, 42, 0.26));
+    }
+
+    .day-cell.locked {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .stats-bar {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(4, 10, 24, 0.74);
+      backdrop-filter: blur(9px);
+      -webkit-backdrop-filter: blur(9px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, #10244d 0%, #091633 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 28px;
+      padding: 24px 20px;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.58);
+      position: relative;
+      overflow-x: hidden;
+      animation: popIn 0.26s cubic-bezier(0.2, 0.85, 0.3, 1.15);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Декоративные узоры в углах индивидуальной карточки дня */
+    .card-decor-orb-1 {
+      position: absolute;
+      top: -48px;
+      right: -48px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.24;
+      background: radial-gradient(circle, #ffffff 0%, transparent 70%);
+    }
+
+    .card-decor-orb-2 {
+      position: absolute;
+      bottom: -55px;
+      left: -40px;
+      width: 160px;
+      height: 160px;
+      border-radius: 36px;
+      transform: rotate(24deg);
+      pointer-events: none;
+      opacity: 0.14;
+      border: 2px solid #ffffff;
+    }
+
+    .card-decor-watermark {
+      position: absolute;
+      top: 12px;
+      right: 54px;
+      font-size: 46px;
+      opacity: 0.14;
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 2;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .card-date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-style-tag {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.72;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-holiday-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 14px;
+      line-height: 1.25;
+      color: #fde047;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-block {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-block:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .card-block-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #bae6fd;
+      margin-bottom: 6px;
+    }
+
+    .card-block-text {
+      font-size: 15px;
+      line-height: 1.52;
+      margin: 0;
+      user-select: text;
+    }
+
+    /* Настройки */
+    .settings-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 0 0 16px;
+    }
+
+    .setting-group {
+      margin-bottom: 16px;
+    }
+
+    .setting-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .version-footer {
+      text-align: center;
+      margin-top: 16px;
+      padding: 6px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+    }
+
+    /* Скрытая панель проверки для автора (5 нажатий подряд по версии) */
+    .dev-panel {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px dashed rgba(250, 204, 21, 0.55);
+    }
+
+    .dev-panel.visible {
+      display: block;
+    }
+
+    .dev-panel h4 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: #fde047;
+    }
+
+    .dev-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .dev-chip {
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff;
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 60;
+      transition: transform 0.28s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particlesCanvas"></canvas>
+
+  <!-- Экран первого запуска (показывается только 1 раз на устройстве) -->
+  <div class="onboarding hidden" id="onboardingScreen">
+    <div class="onb-card">
+      <div class="onb-logo-wrap">
+        <img id="onbLogoImg" alt="ФБК БЕЛ" />
+      </div>
+      <h2 class="onb-title">Календарь предсказаний и пожеланий для сотрудников ФБК</h2>
+      <p class="onb-sub">
+        Ежедневные предсказания, рабочие подсказки и тёплые пожелания для продуктивного дня в команде.
+      </p>
+      <input
+        type="text"
+        id="onbNameInput"
+        class="input-field"
+        placeholder="Как к вам обращаться? (Имя)"
+        maxlength="28"
+      />
+      <div class="bday-picker-box">
+        <label class="bday-picker-label" for="onbBdayDay">День рождения</label>
+        <div class="bday-row">
+          <select id="onbBdayDay" class="select-field" aria-label="День рождения"></select>
+          <select id="onbBdayMonth" class="select-field" aria-label="Месяц рождения"></select>
+        </div>
+      </div>
+      <div class="gender-row">
+        <button type="button" class="gender-btn active" data-gender="female" id="onbFemaleBtn">👩 Женщина</button>
+        <button type="button" class="gender-btn" data-gender="male" id="onbMaleBtn">👨 Мужчина</button>
+      </div>
+      <button type="button" class="primary-btn" id="onbStartBtn">Открыть мой календарь</button>
+    </div>
+  </div>
+
+  <!-- Основной экран приложения -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-box">
+        <div class="brand-mini-icon">
+          <img id="headerLogoImg" alt="ФБК" />
+        </div>
+        <div class="brand-texts">
+          <h1>Календарь предсказаний и пожеланий для сотрудников ФБК</h1>
+          <p id="userGreeting">Добро пожаловать!</p>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="Настройки">⚙️</button>
+    </header>
+
+    <section class="theme-banner">
+      <div class="theme-info">
+        <span class="theme-badge" id="themeBadge">✨ Сегодня</span>
+        <div class="theme-headline" id="themeHeadline">Загрузка даты...</div>
+      </div>
+      <button type="button" class="today-quick-btn" id="openTodayBtn">Карточка дня</button>
+    </section>
+
+    <div class="month-nav">
+      <button type="button" class="nav-arrow" id="prevMonthBtn" aria-label="Предыдущий месяц">‹</button>
+      <div class="month-title" id="monthTitle">Ноябрь 2026</div>
+      <button type="button" class="nav-arrow" id="nextMonthBtn" aria-label="Следующий месяц">›</button>
+    </div>
+
+    <div class="weekdays">
+      <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+    </div>
+    <div class="days-grid" id="daysGrid"></div>
+
+    <div class="stats-bar">
+      <span id="openedCounter">Открыто карточек: 0</span>
+      <span id="yearBadge">Вечный календарь</span>
+    </div>
+  </div>
+
+  <!-- Модальное окно индивидуальной карточки дня -->
+  <div class="modal-backdrop" id="dayModal">
+    <div class="modal-card" id="dayModalCard">
+      <div class="card-decor-orb-1" id="cardOrb1"></div>
+      <div class="card-decor-orb-2" id="cardOrb2"></div>
+      <div class="card-decor-watermark" id="cardWatermark">✨</div>
+      <button type="button" class="modal-close" id="closeDayModal" aria-label="Закрыть">✕</button>
+      <div class="card-date-pill" id="modalDatePill">26 ноября</div>
+      <span class="card-style-tag" id="modalStyleTag">Карточка дня</span>
+      <h3 class="card-holiday-title" id="modalHolidayTitle" style="display:none;"></h3>
+      <div class="card-block" id="modalPredBlock">
+        <div class="card-block-label" id="modalPredLabel">🔮 Предсказание на день</div>
+        <p class="card-block-text" id="modalPrediction"></p>
+      </div>
+      <div class="card-block" id="modalWishBlock">
+        <div class="card-block-label" id="modalWishLabel">✨ Пожелание на день</div>
+        <p class="card-block-text" id="modalWish"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно настроек -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="closeSettingsModal" aria-label="Закрыть">✕</button>
+      <h3 class="settings-title">Настройки календаря</h3>
+
+      <div class="setting-group">
+        <label class="setting-label" for="settingsNameInput">Ваше имя</label>
+        <input type="text" id="settingsNameInput" class="input-field" placeholder="Введите имя" maxlength="28" style="margin-bottom:0;" />
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="setBdayDay">День рождения</label>
+        <div class="bday-row">
+          <select id="setBdayDay" class="select-field" aria-label="День рождения"></select>
+          <select id="setBdayMonth" class="select-field" aria-label="Месяц рождения"></select>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">Профиль</label>
+        <div class="gender-row" style="margin-bottom:0;">
+          <button type="button" class="gender-btn" id="setFemaleBtn">👩 Женщина</button>
+          <button type="button" class="gender-btn" id="setMaleBtn">👨 Мужчина</button>
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" id="saveSettingsBtn">Сохранить настройки</button>
+
+      <div class="version-footer" id="versionFooter">v4.6 • ФБК БЕЛ</div>
+
+      <!-- Скрытая панель проверки для автора (5 нажатий подряд по версии) -->
+      <div class="dev-panel" id="devPanel">
+        <h4>🛠 Панель проверки (для автора)</h4>
+        <div style="font-size:12px;margin-bottom:8px;opacity:.85;">
+          ID устройства: <strong id="devSeedVal"></strong>
+        </div>
+        <button type="button" class="secondary-btn" id="testMyBdayBtn" style="margin-top:0;margin-bottom:8px;">
+          🎂 Проверить мой День рождения
+        </button>
+        <button type="button" class="secondary-btn" id="simNewUserBtn" style="margin-top:0;margin-bottom:10px;">
+          🎲 Сгенерировать новый ID (тест коллеги)
+        </button>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+          <input type="checkbox" id="demoModeToggle" />
+          <span>Режим проверки дат (открывает будущее)</span>
+        </label>
+        <div id="demoControls" style="display:none;margin-top:8px;">
+          <input type="date" id="demoDateInput" class="input-field" style="padding:8px 12px;font-size:14px;margin-bottom:6px;" />
+          <div class="dev-chips" id="holidayChips"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const APP_VERSION = "4.6";
+      const STORAGE_KEY = "fbk_advent_state_v4";
+
+      const defaultState = {
+        onboarded: false,
+        name: "",
+        gender: "female",
+        bdayDay: 0,
+        bdayMonth: 0,
+        seed: Math.floor(100000 + Math.random() * 899999),
+        openedDays: {}
+      };
+
+      let state = loadState();
+      let realNow = new Date();
+      let demoMode = false;
+      let demoDate = null;
+      let viewYear = realNow.getFullYear();
+      let viewMonth = realNow.getMonth();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          return { ...defaultState, ...JSON.parse(raw) };
+        } catch (e) {
+          return { ...defaultState };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function getEffectiveNow() {
+        return demoMode && demoDate ? new Date(demoDate) : realNow;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      // Тихая сверка точного времени при наличии интернета
+      fetch("https://worldtimeapi.org/api/ip")
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && data.datetime) {
+            realNow = new Date(data.datetime);
+            if (!demoMode) {
+              viewYear = realNow.getFullYear();
+              viewMonth = realNow.getMonth();
+              renderAll();
+            }
+          }
+        })
+        .catch(() => {});
+
+      /**
+       * Отрисовка фирменного логотипа ФБК / ФБК БЕЛ с правильной геометрической буквой "Ф"
+       */
+      function generateCorporateLogoUrl() {
+        const size = 512;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, "#FFFFFF");
+        grad.addColorStop(1, "#F1F6FC");
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = "rgba(0, 82, 165, 0.05)";
+        ctx.beginPath();
+        ctx.arc(size * 0.88, size * 0.14, 120, 0, Math.PI * 2);
+        ctx.fill();
+
+        const brandBlue = "#0052A5";
+        ctx.fillStyle = brandBlue;
+        ctx.strokeStyle = brandBlue;
+
+        // Чёткая геометрическая буква "Ф": вертикальная ось + симметричный овал
+        const fCenterX = 132;
+        const fTop = 124;
+        const fBottom = 294;
+        ctx.fillRect(fCenterX - 13, fTop, 26, fBottom - fTop);
+        ctx.lineWidth = 23;
+        ctx.beginPath();
+        ctx.ellipse(fCenterX, (fTop + fBottom) / 2, 52, 50, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Буквы "БК"
+        ctx.font = "900 176px 'Arial Black', 'Segoe UI', Roboto, sans-serif";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText("БК", 202, 286);
+
+        // Нижняя фирменная плашка: [■] ФБК БЕЛ [━━━━━━━━━━]
+        const barY = 342;
+        const barH = 22;
+        ctx.fillRect(68, barY, 32, barH);
+
+        ctx.font = "800 28px 'Inter', 'Segoe UI', Arial, sans-serif";
+        ctx.fillText("ФБК БЕЛ", 112, barY + 21);
+
+        ctx.fillRect(248, barY, 196, barH);
+
+        return canvas.toDataURL("image/png");
+      }
+
+      function applyCorporateIcons() {
+        const logoUrl = generateCorporateLogoUrl();
+        document.getElementById("headerLogoImg").src = logoUrl;
+        document.getElementById("onbLogoImg").src = logoUrl;
+        document.getElementById("appleTouchIcon").href = logoUrl;
+        document.getElementById("faviconLink").href = logoUrl;
+
+        const manifest = {
+          name: "Календарь предсказаний и пожеланий для сотрудников ФБК",
+          short_name: "Календарь ФБК",
+          start_url: location.href.split("#")[0],
+          display: "standalone",
+          background_color: "#0b1936",
+          theme_color: "#0052A5",
+          icons: [
+            { src: logoUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+        const manifestUrl = URL.createObjectURL(blob);
+        document.getElementById("manifestLink").setAttribute("href", manifestUrl);
+      }
+
+      /**
+       * 12 уникальных дизайнерских стилей для обычных карточек дня
+       * (нейтральные тёплые заголовки, без "от ФБК")
+       */
+      const CARD_VISUAL_STYLES = [
+        {
+          name: "Сапфировый рассвет",
+          grad: "linear-gradient(155deg, #0f295c 0%, #1d4ed8 55%, #0284c7 100%)",
+          border: "rgba(125, 211, 252, 0.55)",
+          labelColor: "#7dd3fc",
+          watermark: "💎",
+          predIcon: "🔮 Предсказание дня",
+          wishIcon: "💙 Пожелание на день",
+          orbShape: "50%"
+        },
+        {
+          name: "Изумрудный баланс",
+          grad: "linear-gradient(155deg, #064e3b 0%, #047857 55%, #0d9488 100%)",
+          border: "rgba(110, 231, 183, 0.55)",
+          labelColor: "#6ee7b7",
+          watermark: "🌿",
+          predIcon: "🧭 Вектор дня",
+          wishIcon: "🍀 Тёплое пожелание",
+          orbShape: "28%"
+        },
+        {
+          name: "Янтарный импульс",
+          grad: "linear-gradient(155deg, #78350f 0%, #b45309 55%, #d97706 100%)",
+          border: "rgba(253, 224, 71, 0.55)",
+          labelColor: "#fde047",
+          watermark: "☀️",
+          predIcon: "⚡ Прогноз энергии",
+          wishIcon: "🌟 Пожелание на день",
+          orbShape: "50%"
+        },
+        {
+          name: "Вечерний аметист",
+          grad: "linear-gradient(155deg, #2e1065 0%, #5b21b6 55%, #7c3aed 100%)",
+          border: "rgba(216, 180, 254, 0.55)",
+          labelColor: "#e9d5ff",
+          watermark: "🔮",
+          predIcon: "✨ Знак интуиции",
+          wishIcon: "💜 Тёплое пожелание",
+          orbShape: "22%"
+        },
+        {
+          name: "Коралловое настроение",
+          grad: "linear-gradient(155deg, #881337 0%, #be123c 55%, #e11d48 100%)",
+          border: "rgba(253, 164, 175, 0.55)",
+          labelColor: "#fecdd3",
+          watermark: "🌸",
+          predIcon: "🎯 Фокус дня",
+          wishIcon: "🌺 Пожелание на день",
+          orbShape: "50%"
+        },
+        {
+          name: "Северный фьорд",
+          grad: "linear-gradient(155deg, #164e63 0%, #0e7490 55%, #0891b2 100%)",
+          border: "rgba(103, 232, 249, 0.55)",
+          labelColor: "#a5f3fc",
+          watermark: "❄️",
+          predIcon: "🧊 Ясный расчёт",
+          wishIcon: "🩵 Светлое пожелание",
+          orbShape: "18%"
+        },
+        {
+          name: "Графит и золото",
+          grad: "linear-gradient(155deg, #18181b 0%, #27272a 55%, #854d0e 100%)",
+          border: "rgba(250, 204, 21, 0.65)",
+          labelColor: "#facc15",
+          watermark: "👑",
+          predIcon: "🏆 Золотой прогноз",
+          wishIcon: "✨ Пожелание удачи",
+          orbShape: "50%"
+        },
+        {
+          name: "Лавандовый бриз",
+          grad: "linear-gradient(155deg, #1e1b4b 0%, #3730a3 55%, #4f46e5 100%)",
+          border: "rgba(165, 180, 252, 0.55)",
+          labelColor: "#c7d2fe",
+          watermark: "🌌",
+          predIcon: "🪐 Карта дня",
+          wishIcon: "💫 Доброе напутствие",
+          orbShape: "34%"
+        },
+        {
+          name: "Терракотовый уют",
+          grad: "linear-gradient(155deg, #7c2d12 0%, #9a3412 55%, #c2410c 100%)",
+          border: "rgba(253, 186, 116, 0.55)",
+          labelColor: "#fed7aa",
+          watermark: "☕",
+          predIcon: "📖 Сюжет дня",
+          wishIcon: "🧡 Уютное пожелание",
+          orbShape: "50%"
+        },
+        {
+          name: "Морская волна",
+          grad: "linear-gradient(155deg, #042f2e 0%, #115e59 55%, #0f766e 100%)",
+          border: "rgba(94, 234, 212, 0.55)",
+          labelColor: "#99f6e4",
+          watermark: "🌊",
+          predIcon: "🧭 Курс удачи",
+          wishIcon: "💚 Пожелание на день",
+          orbShape: "25%"
+        },
+        {
+          name: "Сливовый бархат",
+          grad: "linear-gradient(155deg, #4a044e 0%, #701a75 55%, #a21caf 100%)",
+          border: "rgba(240, 171, 252, 0.55)",
+          labelColor: "#f5d0fe",
+          watermark: "🍇",
+          predIcon: "🪄 Сюрприз дня",
+          wishIcon: "🌷 Тёплое пожелание",
+          orbShape: "50%"
+        },
+        {
+          name: "Глубокий кобальт",
+          grad: "linear-gradient(155deg, #002b5c 0%, #0052A5 55%, #2563eb 100%)",
+          border: "rgba(147, 197, 253, 0.65)",
+          labelColor: "#93c5fd",
+          watermark: "💼",
+          predIcon: "📊 Прогноз успеха",
+          wishIcon: "🤝 Пожелание на день",
+          orbShape: "20%"
+        }
+      ];
+
+      /**
+       * Расчёт переходящих праздников на любой год (Православная и Католическая Пасха)
+       */
+      function getOrthodoxEaster(year) {
+        const a = year % 4;
+        const b = year % 7;
+        const c = year % 19;
+        const d = (19 * c + 15) % 30;
+        const e = (2 * a + 4 * b - d + 34) % 7;
+        const month = Math.floor((d + e + 114) / 31);
+        const day = ((d + e + 114) % 31) + 1;
+        const offsetDays = Math.floor(year / 100) - Math.floor(year / 400) - 2;
+        const dt = new Date(year, month - 1, day);
+        dt.setDate(dt.getDate() + offsetDays);
+        return dt;
+      }
+
+      function getCatholicEaster(year) {
+        const a = year % 19;
+        const b = Math.floor(year / 100);
+        const c = year % 100;
+        const d = Math.floor(b / 4);
+        const e = b % 4;
+        const f = Math.floor((b + 8) / 25);
+        const g = Math.floor((b - f + 1) / 3);
+        const h = (19 * a + b - d - g + 15) % 30;
+        const i = Math.floor(c / 4);
+        const k = c % 4;
+        const l = (32 + 2 * e + 2 * i - h - k) % 7;
+        const m = Math.floor((a + 11 * h + 22 * l) / 451);
+        const month = Math.floor((h + l - 7 * m + 114) / 31);
+        const day = ((h + l - 7 * m + 114) % 31) + 1;
+        return new Date(year, month - 1, day);
+      }
+
+      function addDays(date, days) {
+        const d = new Date(date);
+        d.setDate(d.getDate() + days);
+        return d;
+      }
+
+      function sameMonthDay(d1, d2) {
+        return d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
+      }
+
+      function isUserBirthday(date) {
+        if (!state.bdayDay || !state.bdayMonth) return false;
+        const m = date.getMonth() + 1;
+        const d = date.getDate();
+        if (state.bdayMonth === 2 && state.bdayDay === 29) {
+          const y = date.getFullYear();
+          const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+          if (!isLeap) return m === 2 && d === 28;
+        }
+        return m === Number(state.bdayMonth) && d === Number(state.bdayDay);
+      }
+
+      function getBirthdayCardData(otherHoliday) {
+        const cleanName = (state.name || "").trim();
+        const isMale = state.gender === "male";
+        const greetingTitle = cleanName
+          ? `🎂 С Днём рождения, ${cleanName}!`
+          : "🎂 С Днём рождения!";
+
+        const pred = isMale
+          ? "{Name}, твой новый личный год открывает полосу больших побед: сложные проекты будут решаться легко, интуиция не подведёт ни в одном вопросе, а удача будет идти с тобой рука об руку!"
+          : "{Name}, твой новый личный год принесёт море вдохновения, лёгкие и красивые решения любых рабочих задач, яркие путешествия и события, от которых горят глаза!";
+
+        const baseWish = isMale
+          ? "С Днём рождения! Желаем крепкого здоровья, железного спокойствия, финансового роста, надёжных людей рядом и времени на всё, что по-настоящему радует!"
+          : "С Днём рождения! Желаем сиять, мечтать смело, получать удовольствие от каждого дня, окружать себя теплом, заботой и находить время на любимые радости!";
+
+        const combinedWish = otherHoliday
+          ? `${baseWish} А ещё сегодня в календаре ${otherHoliday.title.replace(/^[^\wА-Яа-яЁё]+/, "")} — двойной повод для праздника!`
+          : baseWish;
+
+        return {
+          title: greetingTitle,
+          icon: "🎂",
+          grad: "linear-gradient(145deg, #064e3b 0%, #0052A5 52%, #d97706 100%)",
+          cardBorder: "rgba(253, 224, 71, 0.9)",
+          particle: "confetti",
+          pred: pred,
+          wish: combinedWish,
+          isBirthday: true
+        };
+      }
+
+      function getHolidayInfo(date, gender) {
+        const baseHoliday = getCalendarHolidayInfo(date, gender);
+        if (isUserBirthday(date)) {
+          return getBirthdayCardData(baseHoliday);
+        }
+        return baseHoliday;
+      }
+
+      function getCalendarHolidayInfo(date, gender) {
+        const y = date.getFullYear();
+        const m = date.getMonth() + 1;
+        const d = date.getDate();
+        const key = `${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+        const orthEaster = getOrthodoxEaster(y);
+        const cathEaster = getCatholicEaster(y);
+        const maslenitsaStart = addDays(orthEaster, -55);
+        const maslenitsaEnd = addDays(orthEaster, -49);
+        const palmSunday = addDays(orthEaster, -7);
+        const radonitsa = addDays(orthEaster, 9);
+        const trinity = addDays(orthEaster, 49);
+
+        if (key === "01-01" || key === "01-02") {
+          return {
+            title: "🎄 С Новым годом!",
+            icon: "🎄",
+            grad: "linear-gradient(145deg, #064e3b 0%, #991b1b 55%, #1e3a8a 100%)",
+            cardBorder: "rgba(253, 224, 71, 0.75)",
+            particle: "confetti",
+            pred: "Новый год начинается с чистого листа, ясной головы и самых удачных рабочих проектов!",
+            wish: "Пусть этот год принесёт лёгкие проверки, благодарных клиентов, стабильный рост дохода и побольше поводов для радости."
+          };
+        }
+        if (key === "01-07") {
+          return {
+            title: "✨ Православное Рождество",
+            icon: "⭐",
+            grad: "linear-gradient(145deg, #1e1b4b 0%, #312e81 55%, #1d4ed8 100%)",
+            cardBorder: "rgba(199, 210, 254, 0.7)",
+            particle: "december_festive",
+            pred: "Светлый рождественский день подарит внутреннее спокойствие, тёплые встречи и заряд вдохновения.",
+            wish: "Пусть в доме всегда царят уют, взаимопонимание и добрые вести."
+          };
+        }
+        if (key === "01-19") {
+          return {
+            title: "❄️ Крещение (Вадохрышча)",
+            icon: "💧",
+            grad: "linear-gradient(145deg, #0c4a6e 0%, #0284c7 60%, #38bdf8 100%)",
+            cardBorder: "rgba(125, 211, 252, 0.75)",
+            particle: "january_snowflakes",
+            pred: "День ясности мыслей и обновления сил — любые сложные задачи сегодня решаются на одном дыхании.",
+            wish: "Крепкого здоровья, бодрости духа и кристальной прозрачности во всех делах!"
+          };
+        }
+        if (key === "02-14") {
+          return {
+            title: "❤️ День всех влюблённых",
+            icon: "💖",
+            grad: "linear-gradient(145deg, #881337 0%, #be123c 55%, #e11d48 100%)",
+            cardBorder: "rgba(253, 164, 175, 0.75)",
+            particle: "hearts",
+            pred: "Сегодня в воздухе витает особая симпатия: вас ждёт приятный комплимент или неожиданный знак внимания.",
+            wish: "Любите своё дело, цените себя и пусть рядом всегда будут люди, от которых тепло на душе."
+          };
+        }
+        if (key === "02-23" && gender === "male") {
+          return {
+            title: "🛡️ С Днём защитников Отечества!",
+            icon: "⭐",
+            grad: "linear-gradient(145deg, #14532d 0%, #1e3a8a 60%, #0f172a 100%)",
+            cardBorder: "rgba(134, 239, 172, 0.75)",
+            particle: "august_sparks",
+            pred: "Сегодня ваша выдержка, надёжность и умение держать слово производят на команду и клиентов максимальное впечатление.",
+            wish: "Желаем стального спокойствия в любых отчётных периодах, уверенных побед, крепкого здоровья и надёжного тыла!"
+          };
+        }
+        if (key === "03-08" && gender === "female") {
+          return {
+            title: "🌷 С Международным женским днём!",
+            icon: "💐",
+            grad: "linear-gradient(145deg, #9d174d 0%, #db2777 50%, #f472b6 100%)",
+            cardBorder: "rgba(251, 207, 232, 0.8)",
+            particle: "may_blossoms",
+            pred: "Сегодня всё складывается в вашу пользу: минимум рутины, максимум улыбок, цветов и приятных сюрпризов.",
+            wish: "Пусть весна живёт в душе круглый год! Лёгких рабочих дней, вдохновения, красоты и исполнения самых заветных желаний."
+          };
+        }
+        if (date >= maslenitsaStart && date <= maslenitsaEnd && !(key === "03-08" && gender === "female")) {
+          return {
+            title: "🥞 Масленичная неделя!",
+            icon: "☀️",
+            grad: "linear-gradient(145deg, #92400e 0%, #d97706 55%, #f59e0b 100%)",
+            cardBorder: "rgba(253, 224, 71, 0.75)",
+            particle: "august_sparks",
+            pred: "Солнечная энергия Масленицы разгоняет зимнюю усталость — дела идут легко, как по маслу!",
+            wish: "Самое время устроить вкусный перерыв с блинами и чаем в хорошей компании. Тёплого и сытного дня!"
+          };
+        }
+        if (key === "03-15") {
+          return {
+            title: "📜 День Конституции Республики Беларусь",
+            icon: "🇧🇾",
+            grad: "linear-gradient(145deg, #065f46 0%, #991b1b 100%)",
+            cardBorder: "rgba(253, 224, 71, 0.65)",
+            particle: "march_sprouts",
+            pred: "Порядок в документах и чёткие правила сегодня работают на вас безотказно.",
+            wish: "Стабильности, уверенности в завтрашнем дне и гармонии в работе и жизни!"
+          };
+        }
+        if (sameMonthDay(date, cathEaster)) {
+          return {
+            title: "🐣 Католическая Пасха (Вялікдзень)",
+            icon: "🥚",
+            grad: "linear-gradient(145deg, #065f46 0%, #0d9488 55%, #f59e0b 100%)",
+            cardBorder: "rgba(253, 224, 71, 0.7)",
+            particle: "may_blossoms",
+            pred: "Светлый весенний день наполнит вас свежими идеями и добрым настроением.",
+            wish: "Мира, тепла в семье, благополучия и радостных вестей!"
+          };
+        }
+        if (key === "04-01") {
+          return {
+            title: "🤡 День смеха — 1 апреля!",
+            icon: "😂",
+            grad: "linear-gradient(145deg, #4f46e5 0%, #9333ea 55%, #ec4899 100%)",
+            cardBorder: "rgba(244, 114, 182, 0.75)",
+            particle: "confetti",
+            pred: "Срочный прогноз: сегодня баланс сойдётся с первого раза до копейки, а проверяемый клиент сам принесёт все недостающие акты!",
+            wish: "Чувства юмора, которое спасает в любой рабочей ситуации, и побольше поводов искренне посмеяться с коллегами!"
+          };
+        }
+        if (key === "04-02") {
+          return {
+            title: "🤝 День единения народов Беларуси и России",
+            icon: "🤝",
+            grad: "linear-gradient(145deg, #1e3a8a 0%, #1d4ed8 55%, #0284c7 100%)",
+            cardBorder: "rgba(147, 197, 253, 0.7)",
+            particle: "april_droplets",
+            pred: "Командная работа и взаимовыручка сегодня принесут лучший результат недели.",
+            wish: "Надёжных партнёров, дружного коллектива и общих ярких успехов!"
+          };
+        }
+        if (sameMonthDay(date, palmSunday)) {
+          return {
+            title: "🌿 Вербное воскресенье",
+            icon: "🌿",
+            grad: "linear-gradient(145deg, #14532d 0%, #15803d 60%, #4ade80 100%)",
+            cardBorder: "rgba(134, 239, 172, 0.7)",
+            particle: "march_sprouts",
+            pred: "День спокойного обновления и светлых мыслей перед новой рабочей неделей.",
+            wish: "Здоровья, душевного равновесия и весеннего обновления!"
+          };
+        }
+        if (key === "05-01") {
+          return {
+            title: "🌸 Праздник труда — 1 Мая!",
+            icon: "🌷",
+            grad: "linear-gradient(145deg, #047857 0%, #10b981 55%, #34d399 100%)",
+            cardBorder: "rgba(167, 243, 208, 0.75)",
+            particle: "may_blossoms",
+            pred: "Сегодня отличный день, чтобы порадоваться своим профессиональным победам и как следует отдохнуть от таблиц.",
+            wish: "Пусть работа всегда приносит удовольствие и достойное вознаграждение, а отдыха хватает на все мечты!"
+          };
+        }
+        if (sameMonthDay(date, orthEaster)) {
+          return {
+            title: "🐣 Православная Пасха (Вялікдзень)",
+            icon: "✨",
+            grad: "linear-gradient(145deg, #7c2d12 0%, #d97706 55%, #facc15 100%)",
+            cardBorder: "rgba(253, 224, 71, 0.8)",
+            particle: "august_sparks",
+            pred: "Светлый праздник приносит в жизнь добро, обновление и уверенность в том, что всё сложится наилучшим образом.",
+            wish: "Счастья, здоровья, мира вашему дому и светлой радости!"
+          };
+        }
+        if (key === "05-09") {
+          return {
+            title: "🎖️ С Днём Победы!",
+            icon: "🎗️",
+            grad: "linear-gradient(145deg, #7f1d1d 0%, #b91c1c 55%, #d97706 100%)",
+            cardBorder: "rgba(253, 186, 116, 0.75)",
+            particle: "august_sparks",
+            pred: "День благодарности, памяти и гордости за мирное небо над головой.",
+            wish: "Мира, добра, крепкого здоровья вам и вашим близким!"
+          };
+        }
+        if (sameMonthDay(date, radonitsa)) {
+          return {
+            title: "🕯️ Радуница (Радаўніца)",
+            icon: "🕯️",
+            grad: "linear-gradient(145deg, #1e293b 0%, #334155 55%, #475569 100%)",
+            cardBorder: "rgba(203, 213, 225, 0.6)",
+            particle: "june_bokeh",
+            pred: "Тихий день памяти о близких, семейных корнях и самом главном в жизни.",
+            wish: "Светлой памяти родным, душевного тепла и заботы о тех, кто рядом сегодня."
+          };
+        }
+        if (key === "05-15") {
+          return {
+            title: "🏡 Международный день семьи",
+            icon: "💛",
+            grad: "linear-gradient(145deg, #0f766e 0%, #0d9488 55%, #f59e0b 100%)",
+            cardBorder: "rgba(253, 224, 71, 0.7)",
+            particle: "hearts",
+            pred: "Сегодня особенно важно вовремя закрыть ноутбук и провести вечер с самыми дорогими людьми.",
+            wish: "Пусть семья всегда будет вашей главной опорой, источником сил и вдохновения!"
+          };
+        }
+        if (sameMonthDay(date, trinity)) {
+          return {
+            title: "🌿 Троица (Сёмуха)",
+            icon: "🍀",
+            grad: "linear-gradient(145deg, #064e3b 0%, #059669 60%, #10b981 100%)",
+            cardBorder: "rgba(110, 231, 183, 0.7)",
+            particle: "march_sprouts",
+            pred: "Летняя зелень и свежий ветер приносят лёгкость и ясность в любые планы.",
+            wish: "Гармонии, душевного покоя и солнечного настроения!"
+          };
+        }
+        if (key === "07-03") {
+          return {
+            title: "🇧🇾 День Независимости Республики Беларусь",
+            icon: "🎇",
+            grad: "linear-gradient(145deg, #991b1b 0%, #065f46 100%)",
+            cardBorder: "rgba(253, 224, 71, 0.75)",
+            particle: "confetti",
+            pred: "Праздничный летний день создан для прогулок, отдыха и гордости за родную страну.",
+            wish: "Процветания, мирного неба, здоровья и отличного летнего отдыха!"
+          };
+        }
+        if (key === "07-06" || key === "07-07") {
+          return {
+            title: "🔥 Купалье (Купалле)",
+            icon: "🌿",
+            grad: "linear-gradient(145deg, #022c22 0%, #065f46 50%, #d97706 100%)",
+            cardBorder: "rgba(251, 191, 36, 0.75)",
+            particle: "august_sparks",
+            pred: "Волшебная купальская пора сулит неожиданную удачу — считайте, что папараць-кветка уже у вас в кармане!",
+            wish: "Ярких летних впечатлений, исполнения желаний и лёгкости во всех начинаниях!"
+          };
+        }
+        if (key === "09-01") {
+          return {
+            title: "📚 День знаний — 1 сентября",
+            icon: "🎓",
+            grad: "linear-gradient(145deg, #1e3a8a 0%, #2563eb 55%, #f59e0b 100%)",
+            cardBorder: "rgba(147, 197, 253, 0.75)",
+            particle: "september_leaves",
+            pred: "Отличный день, чтобы освоить новую фишку в работе или найти нестандартное решение сложной задачи.",
+            wish: "Неиссякаемого любопытства, профессионального роста и лёгких сессий тем, кто учится!"
+          };
+        }
+        if (key === "09-17") {
+          return {
+            title: "🤝 День народного единства",
+            icon: "🇧🇾",
+            grad: "linear-gradient(145deg, #065f46 0%, #1e40af 100%)",
+            cardBorder: "rgba(147, 197, 253, 0.7)",
+            particle: "september_leaves",
+            pred: "Сила дружной команды — в поддержке друг друга, и сегодня вы это почувствуете особенно ярко.",
+            wish: "Взаимопонимания, сплочённости и благополучия в каждом доме!"
+          };
+        }
+        if (key === "10-14") {
+          return {
+            title: "💐 День матери в Беларуси",
+            icon: "❤️",
+            grad: "linear-gradient(145deg, #831843 0%, #be185d 55%, #f43f5e 100%)",
+            cardBorder: "rgba(253, 164, 175, 0.75)",
+            particle: "hearts",
+            pred: "Не забудьте сегодня позвонить маме или обнять её — этот тёплый разговор сделает весь день особенным.",
+            wish: "Здоровья, долгих лет и счастья всем мамам! Пусть в душе всегда живёт благодарность и нежность."
+          };
+        }
+        if (key === "10-21") {
+          return {
+            title: "👔 День отца в Беларуси",
+            icon: "⭐",
+            grad: "linear-gradient(145deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%)",
+            cardBorder: "rgba(125, 211, 252, 0.75)",
+            particle: "october_leaves",
+            pred: "Отличный повод позвонить отцу, поблагодарить за поддержку и поделиться хорошими новостями.",
+            wish: "Крепкого здоровья, бодрости и гордости за своих близких всем отцам!"
+          };
+        }
+        if (key === "10-31") {
+          return {
+            title: "🎃 Хэллоуин",
+            icon: "🎃",
+            grad: "linear-gradient(145deg, #1e1b4b 0%, #581c87 50%, #ea580c 100%)",
+            cardBorder: "rgba(251, 146, 60, 0.8)",
+            particle: "halloween",
+            pred: "Сегодня ни один «призрак» старой первички и ни одна «страшная» расхожденка не укроются от вашего внимательного взгляда!",
+            wish: "Пусть единственными ужастиками в вашей жизни будут фильмы под пледом, а в отчётах всегда царит идеальный порядок!"
+          };
+        }
+        if (key === "11-02") {
+          return {
+            title: "🕯️ Дзяды (День памяти предков)",
+            icon: "🕯️",
+            grad: "linear-gradient(145deg, #1c1917 0%, #44403c 60%, #78350f 100%)",
+            cardBorder: "rgba(214, 211, 209, 0.6)",
+            particle: "june_bokeh",
+            pred: "Спокойный ноябрьский день для тёплых воспоминаний о старших поколениях вашей семьи.",
+            wish: "Мира в душе, уважения к семейной истории и бережного отношения к близким."
+          };
+        }
+        if (key === "11-07") {
+          return {
+            title: "🍁 Праздничный день 7 ноября",
+            icon: "🍂",
+            grad: "linear-gradient(145deg, #7f1d1d 0%, #9a3412 60%, #b45309 100%)",
+            cardBorder: "rgba(253, 186, 116, 0.7)",
+            particle: "october_leaves",
+            pred: "Дополнительный повод выдохнуть, выспаться и набраться сил перед насыщенным финишем года.",
+            wish: "Уютного осеннего отдыха, горячего чая и отличного настроения!"
+          };
+        }
+        if (key === "11-29") {
+          return {
+            title: "🏆 День бухгалтера и аудитора!",
+            icon: "👑",
+            grad: "linear-gradient(145deg, #003366 0%, #0052A5 50%, #d97706 100%)",
+            cardBorder: "rgba(250, 204, 21, 0.85)",
+            particle: "confetti",
+            pred: "Главный профессиональный день! Все цифры выстраиваются в безупречную гармонию, а ваш профессионализм приносит заслуженное признание.",
+            wish: "С праздником, коллеги! Пусть дебет с кредитом всегда сходятся легко, проверки проходят гладко, а работа приносит радость и достойные результаты!"
+          };
+        }
+        if (key === "12-25") {
+          return {
+            title: "🎄 Католическое Рождество",
+            icon: "🎁",
+            grad: "linear-gradient(145deg, #064e3b 0%, #047857 50%, #b91c1c 100%)",
+            cardBorder: "rgba(253, 224, 71, 0.75)",
+            particle: "december_festive",
+            pred: "Предновогоднее волшебство уже на пороге — сегодня вас ждёт приятный сюрприз или добрая весть.",
+            wish: "Светлого Рождества, семейного уюта, мира и исполнения самых тёплых желаний!"
+          };
+        }
+        if (key === "12-31") {
+          return {
+            title: "🥂 Канун Нового года!",
+            icon: "🥂",
+            grad: "linear-gradient(145deg, #0f172a 0%, #1e3a8a 45%, #d97706 100%)",
+            cardBorder: "rgba(250, 204, 21, 0.85)",
+            particle: "confetti",
+            pred: "Все рабочие задачи года успешно закрыты — впереди праздник, мандарины и заслуженный отдых!",
+            wish: "Пусть наступающий год станет самым ярким, щедрым на хорошие события и лёгким на подъём!"
+          };
+        }
+        return null;
+      }
+
+      /**
+       * 12 сезонных тем по временам года (градиенты сохранены без изменений,
+       * у каждого месяца — своя уникальная анимация частиц на Canvas)
+       */
+      const MONTH_THEMES = [
+        // Январь — Зима: резные шестилучевые снежинки
+        { name: "Ледяной кристалл января", icon: "❄️", grad: "linear-gradient(145deg, #082f49 0%, #0284c7 52%, #bae6fd 100%)", particle: "january_snowflakes" },
+        // Февраль — Зима: сверкающие ледяные ромбы-кристаллы
+        { name: "Снежная лазурь февраля", icon: "🌨️", grad: "linear-gradient(145deg, #0f172a 0%, #1e3a8a 52%, #7dd3fc 100%)", particle: "february_crystals" },
+        // Март — Весна: нежные зелёные лепестки-ростки
+        { name: "Весенняя капель марта", icon: "🌱", grad: "linear-gradient(145deg, #065f46 0%, #0d9488 52%, #6ee7b7 100%)", particle: "march_sprouts" },
+        // Апрель — Весна: лёгкие прозрачные весенние капли
+        { name: "Чистое небо апреля", icon: "🌤️", grad: "linear-gradient(145deg, #0369a1 0%, #38bdf8 54%, #a7f3d0 100%)", particle: "april_droplets" },
+        // Май — Весна: цветущие розовые лепестки и цветки
+        { name: "Цветущий сад мая", icon: "🌸", grad: "linear-gradient(145deg, #047857 0%, #10b981 50%, #f472b6 100%)", particle: "may_blossoms" },
+        // Июнь — Лето: мягкие переливающиеся солнечные блики-боке
+        { name: "Солнечный июнь", icon: "☀️", grad: "linear-gradient(145deg, #0369a1 0%, #0ea5e9 55%, #facc15 100%)", particle: "june_bokeh" },
+        // Июль — Лето: поднимающиеся вверх морские пузырьки с бликом
+        { name: "Лазурный берег июля", icon: "🏖️", grad: "linear-gradient(145deg, #0284c7 0%, #06b6d4 52%, #fde047 100%)", particle: "july_bubbles" },
+        // Август — Лето: золотистые четырёхлучевые солнечные искры
+        { name: "Бархатное море августа", icon: "🌊", grad: "linear-gradient(145deg, #0369a1 0%, #38bdf8 50%, #fbbf24 100%)", particle: "august_sparks" },
+        // Сентябрь — Осень: плавно кружащиеся золотистые листья с прожилкой
+        { name: "Золотой сентябрь", icon: "🌾", grad: "linear-gradient(145deg, #78350f 0%, #d97706 54%, #fcd34d 100%)", particle: "september_leaves" },
+        // Октябрь — Осень: насыщенный багряно-оранжевый листопад
+        { name: "Багряный октябрь", icon: "🍁", grad: "linear-gradient(145deg, #7c2d12 0%, #c2410c 54%, #f59e0b 100%)", particle: "october_leaves" },
+        // Ноябрь — Осень: косые полупрозрачные струи осеннего дождя
+        { name: "Уютный ноябрь", icon: "☕", grad: "linear-gradient(145deg, #1e293b 0%, #334155 54%, #0284c7 100%)", particle: "november_rain" },
+        // Декабрь — Зима: пушистые снежинки вперемешку с золотыми огоньками
+        { name: "Хвойный декабрь", icon: "🎄", grad: "linear-gradient(145deg, #064e3b 0%, #0052A5 54%, #7dd3fc 100%)", particle: "december_festive" }
+      ];
+
+      // Живые, естественные пулы предсказаний и пожеланий для женщин и мужчин
+      const PREDICTIONS_FEMALE = [
+        "{Name}, сегодня у тебя получится закрыть самую объёмную задачу быстрее, чем ты планировала.",
+        "Сегодня тебя ждёт приятная рабочая новость и отличный повод похвалить себя за внимательность.",
+        "{Name}, твоя интуиция сегодня работает безошибочно: ты сразу заметишь важную деталь в документах.",
+        "День пройдёт удивительно спокойно — даже сложные согласования пройдут без лишней суеты.",
+        "Сегодня коллеги особенно оценят твою организованность и умение навести порядок в любом вопросе.",
+        "{Name}, тебя ждёт удачный разговор, который сэкономит пару часов рутинной работы.",
+        "Сегодня кофе будет особенно вкусным, а рабочие задачи будут решаться одна за другой без заминок.",
+        "Вторая половина дня принесёт приятный сюрприз или комплимент, который поднимет настроение.",
+        "{Name}, сегодня идеальный день, чтобы завершить начатое и уйти с работы ровно вовремя.",
+        "Даже если утро начнётся активно, к обеду всё выстроится в чёткий и понятный план.",
+        "Сегодня тебе легко удастся договориться с самым требовательным собеседником.",
+        "{Name}, звёзды обещают лёгкую дорогу, вовремя пришедшие документы и минимум срочных правок.",
+        "Сегодня появится свежая идея, как упростить привычную таблицу или отчёт.",
+        "День порадует приятной мелочью — от удачной находки до тёплого сообщения от близкого человека.",
+        "{Name}, твоё спокойствие и уверенность сегодня зададут правильный ритм всей команде.",
+        "Сегодня все нужные цифры и файлы окажутся под рукой буквально с первого клика.",
+        "Вечером тебя ждёт заслуженное чувство лёгкости: всё важное на сегодня будет сделано на отлично.",
+        "{Name}, сегодня удачный день для планирования отдыха или приятной покупки для себя.",
+        "Небольшая пауза на чай сегодня принесёт неожиданно простое решение сложного вопроса.",
+        "Сегодня ты успеешь больше, чем написано в ежедневнике, и при этом сохранишь бодрость до вечера."
+      ];
+
+      const PREDICTIONS_MALE = [
+        "{Name}, сегодня ты быстро распутаешь самую запутанную рабочую задачу и сэкономишь кучу времени.",
+        "День сложится чётко и по делу: минимум лишних созвонов, максимум реального результата.",
+        "{Name}, твоя внимательность к деталям сегодня сработает на сто процентов и убережёт проект от лишних правок.",
+        "Сегодня удачный день для сложных переговоров — твои аргументы будут звучать максимально убедительно.",
+        "Коллеги сегодня не раз скажут спасибо за твою надёжность и умение держать ситуацию под контролем.",
+        "{Name}, дорога и рабочие поездки сегодня пройдут без пробок, задержек и накладок.",
+        "Сегодня в нужный момент под рукой окажутся все документы и цифры для закрытия вопроса.",
+        "Вторая половина дня порадует хорошей новостью или ощутимым прогрессом по важному проекту.",
+        "{Name}, сегодня получится закрыть все горящие пункты и вовремя переключиться на отдых.",
+        "Твой практичный подход сегодня поможет команде обойти лишнюю бюрократию и сделать всё быстрее.",
+        "Сегодня отличный день, чтобы навести порядок в делах и закрыть старые хвосты.",
+        "{Name}, даже нестандартная ситуация сегодня решится в твою пользу благодаря спокойному расчёту.",
+        "Утренний заряд бодрости сегодня сохранится до самого вечера — продуктивность будет на высоте.",
+        "Сегодня тебя ждёт удачное совпадение или своевременная подсказка от коллеги.",
+        "{Name}, день принесёт уверенность в своих силах и заслуженное уважение в коллективе.",
+        "Сегодня любая техника, таблицы и программы будут работать чётко и без сбоев.",
+        "Вечером появится отличный повод порадоваться продуктивному дню и отдохнуть с чистой совестью.",
+        "{Name}, сегодня легко удастся найти баланс между плотным графиком и личными планами.",
+        "Короткий перерыв в середине дня поможет взглянуть на задачу свежим взглядом и закрыть её за полчаса.",
+        "Сегодня всё пойдёт по твоему сценарию — спокойно, уверенно и с отличным результатом."
+      ];
+
+      const WISHES_FEMALE = [
+        "Пусть день будет лёгким, а на душе будет тепло и спокойно независимо от погоды за окном.",
+        "Желаем, чтобы рабочие задачи решались играючи, а вечером оставались силы на любимые занятия.",
+        "{Name}, пусть сегодня обязательно случится что-то приятное лично для тебя!",
+        "Береги себя, не забывай делать паузы на отдых и пусть каждый день приносит повод улыбнуться.",
+        "Пусть в делах царит идеальный порядок, а в жизни всегда хватает места для вдохновения и радости.",
+        "{Name}, желаем отличного настроения, отзывчивых коллег и только добрых новостей!",
+        "Пусть всё задуманное складывается легко, без спешки и с прекрасным результатом.",
+        "Желаем тебе гармонии, бодрости и побольше моментов, когда можно просто выдохнуть и порадоваться.",
+        "{Name}, пусть этот день подарит ощущение лёгкости, уверенности и внутреннего комфорта.",
+        "Пусть работа приносит удовольствие и достойную отдачу, а дома всегда ждёт уют!"
+      ];
+
+      const WISHES_MALE = [
+        "Пусть день пройдёт продуктивно, без лишней суеты и с отличным настроением до самого вечера.",
+        "Желаем железного спокойствия, чётких договорённостей и своевременного окончания рабочего дня.",
+        "{Name}, пусть сегодня всё задуманное получится с первого раза и без лишних нервов!",
+        "Крепкого здоровья, бодрости и чтобы после работы оставалось время на нормальный отдых.",
+        "Пусть в проектах всегда будет порядок, в команде — взаимовыручка, а в делах — стабильный рост.",
+        "{Name}, желаем уверенности в каждом решении, удачи в делах и отличного настроя на весь день!",
+        "Пусть сложные задачи превращаются в понятные шаги, а результат радует и тебя, и клиентов.",
+        "Желаем надёжных людей рядом, ровной дороги и побольше поводов гордиться своими успехами.",
+        "{Name}, пусть этот день принесёт хороший заряд энергии и приятные новости!",
+        "Пусть баланс соблюдается не только в отчётах, но и между работой, доходом и отдыхом!"
+      ];
+
+      function seededIndex(seed, year, month, day, salt, length) {
+        let h = seed ^ (year * 374761393) ^ ((month + 1) * 668265263) ^ (day * 2147483647) ^ (salt * 1274126177);
+        h = Math.imul(h ^ (h >>> 15), 2246822519);
+        h = Math.imul(h ^ (h >>> 13), 3266489917);
+        h = (h ^ (h >>> 16)) >>> 0;
+        return h % length;
+      }
+
+      function personalizeText(tpl) {
+        const cleanName = (state.name || "").trim();
+        if (!cleanName) {
+          return tpl
+            .replace(/\{Name\},\s*/g, "")
+            .replace(/\s*\{Name\}/g, "")
+            .replace(/^./, c => c.toUpperCase());
+        }
+        return tpl.replace(/\{Name\}/g, cleanName);
+      }
+
+      function getContentForDate(date) {
+        const holiday = getHolidayInfo(date, state.gender);
+        const styleIdx = seededIndex(state.seed, date.getFullYear(), date.getMonth(), date.getDate(), 73, CARD_VISUAL_STYLES.length);
+        const cardStyle = CARD_VISUAL_STYLES[styleIdx];
+
+        if (holiday) {
+          return {
+            holiday,
+            cardStyle,
+            holidayTitle: holiday.title,
+            prediction: personalizeText(holiday.pred),
+            wish: personalizeText(holiday.wish)
+          };
+        }
+        const preds = state.gender === "male" ? PREDICTIONS_MALE : PREDICTIONS_FEMALE;
+        const wishes = state.gender === "male" ? WISHES_MALE : WISHES_FEMALE;
+        const pIdx = seededIndex(state.seed, date.getFullYear(), date.getMonth(), date.getDate(), 11, preds.length);
+        const wIdx = seededIndex(state.seed, date.getFullYear(), date.getMonth(), date.getDate(), 29, wishes.length);
+        return {
+          holiday: null,
+          cardStyle,
+          holidayTitle: null,
+          prediction: personalizeText(preds[pIdx]),
+          wish: personalizeText(wishes[wIdx])
+        };
+      }
+
+      /**
+       * Уникальная фоновая анимация частиц на Canvas для каждого месяца и праздника
+       */
+      const pCanvas = document.getElementById("particlesCanvas");
+      const pCtx = pCanvas.getContext("2d");
+      let particles = [];
+      let currentParticleType = "";
+
+      function resizeCanvas() {
+        pCanvas.width = window.innerWidth;
+        pCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function initParticles(type) {
+        currentParticleType = type;
+        particles = [];
+        const count = type === "november_rain" ? 42 : (type === "june_bokeh" ? 18 : 28);
+        const confettiColors = ["#fde047", "#38bdf8", "#f472b6", "#34d399", "#fb923c", "#ffffff"];
+        const octoberColors = ["#ef4444", "#f97316", "#eab308", "#dc2626", "#fb923c"];
+        const septemberColors = ["#facc15", "#f59e0b", "#fbbf24", "#d97706", "#fde047"];
+
+        for (let i = 0; i < count; i++) {
+          let color = "#ffffff";
+          if (type === "confetti") color = confettiColors[i % confettiColors.length];
+          else if (type === "october_leaves") color = octoberColors[i % octoberColors.length];
+          else if (type === "september_leaves") color = septemberColors[i % septemberColors.length];
+          else if (type === "december_festive") color = i % 3 === 0 ? "#fde047" : "#ffffff";
+
+          particles.push({
+            x: Math.random() * pCanvas.width,
+            y: Math.random() * pCanvas.height,
+            r: type === "june_bokeh" ? (10 + Math.random() * 18) : (3 + Math.random() * 4.5),
+            speedY: type === "november_rain"
+              ? (5.5 + Math.random() * 3.5)
+              : type === "july_bubbles"
+                ? -(0.6 + Math.random() * 1.1)
+                : type === "june_bokeh"
+                  ? (0.15 + Math.random() * 0.35)
+                  : (0.55 + Math.random() * 1.1),
+            speedX: type === "november_rain"
+              ? -1.6
+              : (Math.random() - 0.5) * 0.7,
+            alpha: type === "june_bokeh" ? (0.12 + Math.random() * 0.2) : (0.35 + Math.random() * 0.5),
+            phase: Math.random() * Math.PI * 2,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.04,
+            color: color,
+            variant: i % 3
+          });
+        }
+      }
+
+      function drawSnowflake(ctx, radius) {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = "round";
+        for (let a = 0; a < 3; a++) {
+          ctx.save();
+          ctx.rotate((a * Math.PI) / 3);
+          ctx.beginPath();
+          ctx.moveTo(-radius, 0);
+          ctx.lineTo(radius, 0);
+          // Боковые лучики
+          const b = radius * 0.55;
+          const tip = radius * 0.28;
+          ctx.moveTo(b, 0);
+          ctx.lineTo(b + tip, -tip);
+          ctx.moveTo(b, 0);
+          ctx.lineTo(b + tip, tip);
+          ctx.moveTo(-b, 0);
+          ctx.lineTo(-b - tip, -tip);
+          ctx.moveTo(-b, 0);
+          ctx.lineTo(-b - tip, tip);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawFourPointStar(ctx, radius, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        const inner = radius * 0.26;
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? radius : inner;
+          const angle = (i * Math.PI) / 4;
+          const x = Math.cos(angle) * r;
+          const y = Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawLeaf(ctx, radius, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(-radius * 1.4, 0);
+        ctx.quadraticCurveTo(0, -radius * 1.1, radius * 1.4, 0);
+        ctx.quadraticCurveTo(0, radius * 1.1, -radius * 1.4, 0);
+        ctx.fill();
+        // Прожилка листа
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-radius * 1.1, 0);
+        ctx.lineTo(radius * 1.1, 0);
+        ctx.stroke();
+      }
+
+      function animateParticles() {
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+        for (const p of particles) {
+          p.y += p.speedY;
+          if (currentParticleType === "november_rain") {
+            p.x += p.speedX;
+          } else {
+            p.x += p.speedX + Math.sin(p.phase) * 0.32;
+          }
+          p.phase += 0.024;
+          p.rot += p.rotSpeed;
+
+          // Перенос частиц при выходе за границы экрана
+          if (p.speedY >= 0 && p.y > pCanvas.height + 24) {
+            p.y = -20;
+            p.x = Math.random() * pCanvas.width;
+          } else if (p.speedY < 0 && p.y < -24) {
+            p.y = pCanvas.height + 20;
+            p.x = Math.random() * pCanvas.width;
+          }
+          if (p.x > pCanvas.width + 24) p.x = -20;
+          if (p.x < -24) p.x = pCanvas.width + 20;
+
+          pCtx.save();
+          pCtx.globalAlpha = p.alpha;
+          pCtx.translate(p.x, p.y);
+
+          switch (currentParticleType) {
+            case "january_snowflakes": {
+              pCtx.rotate(p.rot);
+              drawSnowflake(pCtx, p.r * 1.45);
+              break;
+            }
+            case "february_crystals": {
+              pCtx.rotate(p.rot);
+              pCtx.strokeStyle = "#e0f2fe";
+              pCtx.fillStyle = "rgba(186, 230, 253, 0.35)";
+              pCtx.lineWidth = 1.3;
+              pCtx.beginPath();
+              pCtx.moveTo(0, -p.r * 1.5);
+              pCtx.lineTo(p.r * 0.9, 0);
+              pCtx.lineTo(0, p.r * 1.5);
+              pCtx.lineTo(-p.r * 0.9, 0);
+              pCtx.closePath();
+              pCtx.fill();
+              pCtx.stroke();
+              break;
+            }
+            case "march_sprouts": {
+              pCtx.rotate(p.rot);
+              drawLeaf(pCtx, p.r * 1.05, "#a7f3d0");
+              break;
+            }
+            case "april_droplets": {
+              pCtx.fillStyle = "rgba(224, 242, 254, 0.65)";
+              pCtx.beginPath();
+              pCtx.moveTo(0, -p.r * 1.4);
+              pCtx.bezierCurveTo(p.r, -p.r * 0.2, p.r, p.r * 1.1, 0, p.r * 1.1);
+              pCtx.bezierCurveTo(-p.r, p.r * 1.1, -p.r, -p.r * 0.2, 0, -p.r * 1.4);
+              pCtx.fill();
+              break;
+            }
+            case "may_blossoms": {
+              pCtx.rotate(p.rot);
+              if (p.variant === 0) {
+                // Пятилепестковый цветок
+                pCtx.fillStyle = "#fbcfe8";
+                for (let k = 0; k < 5; k++) {
+                  pCtx.rotate((Math.PI * 2) / 5);
+                  pCtx.beginPath();
+                  pCtx.ellipse(0, -p.r * 0.85, p.r * 0.45, p.r * 0.75, 0, 0, Math.PI * 2);
+                  pCtx.fill();
+                }
+                pCtx.fillStyle = "#fde047";
+                pCtx.beginPath();
+                pCtx.arc(0, 0, p.r * 0.32, 0, Math.PI * 2);
+                pCtx.fill();
+              } else {
+                // Нежный розовый лепесток
+                drawLeaf(pCtx, p.r * 0.95, "#f9a8d4");
+              }
+              break;
+            }
+            case "june_bokeh": {
+              const pulse = 0.85 + Math.sin(p.phase) * 0.2;
+              const grad = pCtx.createRadialGradient(0, 0, 0, 0, 0, p.r * pulse);
+              grad.addColorStop(0, "rgba(254, 240, 138, 0.85)");
+              grad.addColorStop(0.6, "rgba(255, 255, 255, 0.25)");
+              grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+              pCtx.fillStyle = grad;
+              pCtx.beginPath();
+              pCtx.arc(0, 0, p.r * pulse, 0, Math.PI * 2);
+              pCtx.fill();
+              break;
+            }
+            case "july_bubbles": {
+              pCtx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+              pCtx.fillStyle = "rgba(255, 255, 255, 0.14)";
+              pCtx.lineWidth = 1.2;
+              pCtx.beginPath();
+              pCtx.arc(0, 0, p.r * 1.25, 0, Math.PI * 2);
+              pCtx.fill();
+              pCtx.stroke();
+              // Блик на пузырьке
+              pCtx.fillStyle = "rgba(255, 255, 255, 0.85)";
+              pCtx.beginPath();
+              pCtx.arc(-p.r * 0.4, -p.r * 0.4, p.r * 0.3, 0, Math.PI * 2);
+              pCtx.fill();
+              break;
+            }
+            case "august_sparks": {
+              const twinkle = 0.75 + Math.sin(p.phase * 1.6) * 0.35;
+              pCtx.rotate(p.rot * 0.5);
+              drawFourPointStar(pCtx, p.r * 1.55 * twinkle, "#fef08a");
+              break;
+            }
+            case "september_leaves":
+            case "october_leaves": {
+              pCtx.rotate(p.rot);
+              drawLeaf(pCtx, p.r * 1.25, p.color);
+              break;
+            }
+            case "november_rain": {
+              pCtx.strokeStyle = "rgba(186, 230, 253, 0.52)";
+              pCtx.lineWidth = 1.3;
+              pCtx.lineCap = "round";
+              pCtx.beginPath();
+              pCtx.moveTo(0, 0);
+              pCtx.lineTo(-4.5, 16);
+              pCtx.stroke();
+              break;
+            }
+            case "december_festive": {
+              if (p.variant === 0) {
+                const twinkle = 0.75 + Math.sin(p.phase * 1.5) * 0.3;
+                drawFourPointStar(pCtx, p.r * 1.45 * twinkle, "#fde047");
+              } else {
+                pCtx.rotate(p.rot);
+                drawSnowflake(pCtx, p.r * 1.3);
+              }
+              break;
+            }
+            case "hearts": {
+              pCtx.font = `${12 + p.r * 2}px sans-serif`;
+              pCtx.fillText("💖", 0, 0);
+              break;
+            }
+            case "halloween": {
+              pCtx.font = `${13 + p.r * 2}px sans-serif`;
+              pCtx.fillText(p.variant === 0 ? "🦇" : (p.variant === 1 ? "🎃" : "✨"), 0, 0);
+              break;
+            }
+            case "confetti": {
+              pCtx.rotate(p.rot * 1.5);
+              pCtx.fillStyle = p.color;
+              pCtx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1);
+              break;
+            }
+            default: {
+              pCtx.fillStyle = "#ffffff";
+              pCtx.beginPath();
+              pCtx.arc(0, 0, p.r, 0, Math.PI * 2);
+              pCtx.fill();
+            }
+          }
+
+          pCtx.restore();
+        }
+        requestAnimationFrame(animateParticles);
+      }
+
+      /**
+       * Применение сезонной темы при переключении месяцев и в праздники
+       */
+      function applyThemeForCurrentView() {
+        const now = getEffectiveNow();
+        const isViewingCurrentMonth = (viewYear === now.getFullYear() && viewMonth === now.getMonth());
+        const hol = isViewingCurrentMonth ? getHolidayInfo(now, state.gender) : null;
+        const mTheme = MONTH_THEMES[viewMonth];
+
+        const grad = hol ? hol.grad : mTheme.grad;
+        const particle = hol ? hol.particle : mTheme.particle;
+        document.documentElement.style.setProperty("--bg-grad", grad);
+        if (particle !== currentParticleType) initParticles(particle);
+
+        const dateStr = now.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+        if (hol) {
+          document.getElementById("themeBadge").textContent = hol.isBirthday
+            ? "🎂 Ваш личный праздник"
+            : `${hol.icon} Праздник дня`;
+          document.getElementById("themeHeadline").textContent = hol.title;
+        } else {
+          document.getElementById("themeBadge").textContent = `${mTheme.icon} ${mTheme.name}`;
+          document.getElementById("themeHeadline").textContent = isViewingCurrentMonth
+            ? `Сегодня ${dateStr}`
+            : `Тема месяца: ${mTheme.name}`;
+        }
+      }
+
+      function dateKey(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function renderCalendar() {
+        const now = getEffectiveNow();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        const monthNames = [
+          "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+          "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+        ];
+        document.getElementById("monthTitle").textContent = `${monthNames[viewMonth]} ${viewYear}`;
+        document.getElementById("yearBadge").textContent = demoMode ? `Демо: ${now.toLocaleDateString("ru-RU")}` : `${now.getFullYear()} год`;
+
+        const grid = document.getElementById("daysGrid");
+        grid.innerHTML = "";
+
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        let startOffset = firstDay.getDay() - 1;
+        if (startOffset < 0) startOffset = 6;
+
+        for (let i = 0; i < startOffset; i++) {
+          const empty = document.createElement("div");
+          empty.className = "day-cell empty";
+          grid.appendChild(empty);
+        }
+
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        for (let day = 1; day <= daysInMonth; day++) {
+          const cellDate = new Date(viewYear, viewMonth, day);
+          const key = dateKey(cellDate);
+          const isToday = cellDate.getTime() === todayMidnight.getTime();
+          const isFuture = cellDate.getTime() > todayMidnight.getTime();
+          const isOpened = !!state.openedDays[key];
+          const hol = getHolidayInfo(cellDate, state.gender);
+
+          const cell = document.createElement("div");
+          cell.className = "day-cell";
+          if (isToday) cell.classList.add("today");
+          if (isOpened) cell.classList.add("opened");
+          if (hol) cell.classList.add("holiday");
+          if (isFuture && !demoMode) cell.classList.add("locked");
+
+          let icon = "🔒";
+          if (!isFuture || demoMode) {
+            if (hol) icon = hol.icon;
+            else if (isOpened) icon = "✨";
+            else if (isToday) icon = "🎁";
+            else icon = "📅";
+          }
+
+          cell.innerHTML = `<span class="day-num">${day}</span><span class="day-icon">${icon}</span>`;
+          cell.addEventListener("click", () => {
+            if (isFuture && !demoMode) {
+              showToast("Этот день ещё впереди — откроется в свою дату!");
+              return;
+            }
+            openDayCard(cellDate);
+          });
+          grid.appendChild(cell);
+        }
+
+        const openedCount = Object.keys(state.openedDays).length;
+        document.getElementById("openedCounter").textContent = `Открыто карточек: ${openedCount}`;
+      }
+
+      /**
+       * Открытие карточки дня с индивидуальным визуальным стилем
+       */
+      function openDayCard(date) {
+        const key = dateKey(date);
+        if (!state.openedDays[key]) {
+          state.openedDays[key] = true;
+          saveState();
+          renderCalendar();
+        }
+
+        const content = getContentForDate(date);
+        const modalCard = document.getElementById("dayModalCard");
+        const orb2 = document.getElementById("cardOrb2");
+        const watermark = document.getElementById("cardWatermark");
+        const styleTag = document.getElementById("modalStyleTag");
+        const predLabel = document.getElementById("modalPredLabel");
+        const wishLabel = document.getElementById("modalWishLabel");
+
+        if (content.holiday) {
+          modalCard.style.background = content.holiday.grad;
+          modalCard.style.borderColor = content.holiday.cardBorder || "rgba(250, 204, 21, 0.8)";
+          watermark.textContent = content.holiday.icon;
+          orb2.style.borderRadius = "50%";
+          if (content.holiday.isBirthday) {
+            styleTag.textContent = "🎂 Персональная праздничная открытка";
+            predLabel.textContent = "🌟 Предсказание на новый личный год";
+            wishLabel.textContent = "🥳 Поздравление с Днём рождения";
+          } else {
+            styleTag.textContent = "✨ Праздничный выпуск";
+            predLabel.textContent = `${content.holiday.icon} Праздничный прогноз`;
+            wishLabel.textContent = "🥂 Тёплое поздравление";
+          }
+          predLabel.style.color = "#fde047";
+          wishLabel.style.color = "#fde047";
+        } else {
+          const st = content.cardStyle;
+          modalCard.style.background = st.grad;
+          modalCard.style.borderColor = st.border;
+          watermark.textContent = st.watermark;
+          orb2.style.borderRadius = st.orbShape;
+          styleTag.textContent = `Карточка дня • ${st.name}`;
+          predLabel.textContent = st.predIcon;
+          wishLabel.textContent = st.wishIcon;
+          predLabel.style.color = st.labelColor;
+          wishLabel.style.color = st.labelColor;
+        }
+
+        const dateStr = date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+        document.getElementById("modalDatePill").textContent = dateStr;
+
+        const holEl = document.getElementById("modalHolidayTitle");
+        if (content.holidayTitle) {
+          holEl.textContent = content.holidayTitle;
+          holEl.style.display = "block";
+        } else {
+          holEl.style.display = "none";
+        }
+
+        document.getElementById("modalPrediction").textContent = content.prediction;
+        document.getElementById("modalWish").textContent = content.wish;
+        document.getElementById("dayModal").classList.add("open");
+      }
+
+      function renderGreeting() {
+        const name = (state.name || "").trim();
+        document.getElementById("userGreeting").textContent = name
+          ? `Отличного дня, ${name}!`
+          : "Ваш персональный календарь";
+      }
+
+      function renderAll() {
+        applyCorporateIcons();
+        renderGreeting();
+        applyThemeForCurrentView();
+        renderCalendar();
+      }
+
+      /**
+       * Заполнение выпадающих списков дня и месяца рождения
+       */
+      function populateBirthdaySelects(daySelectId, monthSelectId) {
+        const daySel = document.getElementById(daySelectId);
+        const monthSel = document.getElementById(monthSelectId);
+        if (!daySel || !monthSel) return;
+
+        const monthsGenitive = [
+          "Месяц (необязат.)",
+          "января", "февраля", "марта", "апреля", "мая", "июня",
+          "июля", "августа", "сентября", "октября", "ноября", "декабря"
+        ];
+
+        daySel.innerHTML = `<option value="0">День</option>`;
+        for (let d = 1; d <= 31; d++) {
+          daySel.innerHTML += `<option value="${d}">${d}</option>`;
+        }
+
+        monthSel.innerHTML = "";
+        monthsGenitive.forEach((label, idx) => {
+          monthSel.innerHTML += `<option value="${idx}">${label}</option>`;
+        });
+
+        function clampDayForMonth() {
+          const m = Number(monthSel.value);
+          const maxDaysByMonth = [31, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+          const maxD = maxDaysByMonth[m] || 31;
+          Array.from(daySel.options).forEach(opt => {
+            const val = Number(opt.value);
+            opt.disabled = val > maxD;
+          });
+          if (Number(daySel.value) > maxD) {
+            daySel.value = String(maxD);
+          }
+        }
+
+        monthSel.addEventListener("change", clampDayForMonth);
+      }
+
+      // Первый вход (Onboarding — только 1 раз на устройстве)
+      function initOnboarding() {
+        populateBirthdaySelects("onbBdayDay", "onbBdayMonth");
+        populateBirthdaySelects("setBdayDay", "setBdayMonth");
+
+        const screen = document.getElementById("onboardingScreen");
+        if (!state.onboarded) {
+          screen.classList.remove("hidden");
+        } else {
+          screen.classList.add("hidden");
+        }
+
+        let selectedGender = state.gender || "female";
+        const fBtn = document.getElementById("onbFemaleBtn");
+        const mBtn = document.getElementById("onbMaleBtn");
+
+        function syncOnbGender() {
+          fBtn.classList.toggle("active", selectedGender === "female");
+          mBtn.classList.toggle("active", selectedGender === "male");
+        }
+        syncOnbGender();
+
+        fBtn.addEventListener("click", () => { selectedGender = "female"; syncOnbGender(); });
+        mBtn.addEventListener("click", () => { selectedGender = "male"; syncOnbGender(); });
+
+        document.getElementById("onbStartBtn").addEventListener("click", () => {
+          state.name = document.getElementById("onbNameInput").value.trim();
+          const bDay = Number(document.getElementById("onbBdayDay").value) || 0;
+          const bMonth = Number(document.getElementById("onbBdayMonth").value) || 0;
+          if (bDay > 0 && bMonth > 0) {
+            state.bdayDay = bDay;
+            state.bdayMonth = bMonth;
+          } else {
+            state.bdayDay = 0;
+            state.bdayMonth = 0;
+          }
+          state.gender = selectedGender;
+          state.onboarded = true;
+          saveState();
+          screen.classList.add("hidden");
+          renderAll();
+          showToast("Календарь настроен под вас!");
+        });
+      }
+
+      // Переключение месяцев
+      document.getElementById("prevMonthBtn").addEventListener("click", () => {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        applyThemeForCurrentView();
+        renderCalendar();
+      });
+
+      document.getElementById("nextMonthBtn").addEventListener("click", () => {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        applyThemeForCurrentView();
+        renderCalendar();
+      });
+
+      document.getElementById("openTodayBtn").addEventListener("click", () => {
+        const now = getEffectiveNow();
+        viewYear = now.getFullYear();
+        viewMonth = now.getMonth();
+        applyThemeForCurrentView();
+        renderCalendar();
+        openDayCard(now);
+      });
+
+      document.getElementById("closeDayModal").addEventListener("click", () => {
+        document.getElementById("dayModal").classList.remove("open");
+      });
+
+      document.getElementById("dayModal").addEventListener("click", (e) => {
+        if (e.target.id === "dayModal") document.getElementById("dayModal").classList.remove("open");
+      });
+
+      // Настройки
+      let tempGender = state.gender;
+
+      function syncSettingsUI() {
+        document.getElementById("settingsNameInput").value = state.name || "";
+        document.getElementById("setBdayDay").value = String(state.bdayDay || 0);
+        document.getElementById("setBdayMonth").value = String(state.bdayMonth || 0);
+        tempGender = state.gender;
+        document.getElementById("setFemaleBtn").classList.toggle("active", tempGender === "female");
+        document.getElementById("setMaleBtn").classList.toggle("active", tempGender === "male");
+        document.getElementById("devSeedVal").textContent = state.seed;
+      }
+
+      document.getElementById("openSettingsBtn").addEventListener("click", () => {
+        syncSettingsUI();
+        document.getElementById("settingsModal").classList.add("open");
+      });
+
+      document.getElementById("closeSettingsModal").addEventListener("click", () => {
+        document.getElementById("settingsModal").classList.remove("open");
+      });
+
+      document.getElementById("settingsModal").addEventListener("click", (e) => {
+        if (e.target.id === "settingsModal") document.getElementById("settingsModal").classList.remove("open");
+      });
+
+      document.getElementById("setFemaleBtn").addEventListener("click", () => {
+        tempGender = "female";
+        document.getElementById("setFemaleBtn").classList.add("active");
+        document.getElementById("setMaleBtn").classList.remove("active");
+      });
+
+      document.getElementById("setMaleBtn").addEventListener("click", () => {
+        tempGender = "male";
+        document.getElementById("setMaleBtn").classList.add("active");
+        document.getElementById("setFemaleBtn").classList.remove("active");
+      });
+
+      document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+        state.name = document.getElementById("settingsNameInput").value.trim();
+        const bDay = Number(document.getElementById("setBdayDay").value) || 0;
+        const bMonth = Number(document.getElementById("setBdayMonth").value) || 0;
+        if (bDay > 0 && bMonth > 0) {
+          state.bdayDay = bDay;
+          state.bdayMonth = bMonth;
+        } else {
+          state.bdayDay = 0;
+          state.bdayMonth = 0;
+        }
+        state.gender = tempGender;
+        saveState();
+        renderAll();
+        document.getElementById("settingsModal").classList.remove("open");
+        showToast("Настройки сохранены");
+      });
+
+      // Скрытая панель проверки для автора (5 нажатий подряд по версии)
+      let tapCount = 0;
+      let tapTimer = null;
+      document.getElementById("versionFooter").addEventListener("click", () => {
+        tapCount++;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => { tapCount = 0; }, 1800);
+        if (tapCount >= 5) {
+          tapCount = 0;
+          const panel = document.getElementById("devPanel");
+          panel.classList.toggle("visible");
+          showToast(panel.classList.contains("visible") ? "Режим проверки открыт" : "Режим проверки скрыт");
+        }
+      });
+
+      document.getElementById("testMyBdayBtn").addEventListener("click", () => {
+        if (!state.bdayDay || !state.bdayMonth) {
+          showToast("Сначала укажите дату рождения выше");
+          return;
+        }
+        demoMode = true;
+        demoToggle.checked = true;
+        demoControls.style.display = "block";
+        const y = viewYear || realNow.getFullYear();
+        demoDate = new Date(y, state.bdayMonth - 1, state.bdayDay);
+        demoInput.value = dateKey(demoDate);
+        viewYear = y;
+        viewMonth = state.bdayMonth - 1;
+        renderAll();
+        document.getElementById("settingsModal").classList.remove("open");
+        openDayCard(demoDate);
+      });
+
+      document.getElementById("simNewUserBtn").addEventListener("click", () => {
+        state.seed = Math.floor(100000 + Math.random() * 899999);
+        saveState();
+        document.getElementById("devSeedVal").textContent = state.seed;
+        renderCalendar();
+        showToast(`Новый ID коллеги: ${state.seed}`);
+      });
+
+      // Демо-режим проверки дат и праздников
+      const demoToggle = document.getElementById("demoModeToggle");
+      const demoControls = document.getElementById("demoControls");
+      const demoInput = document.getElementById("demoDateInput");
+
+      demoToggle.addEventListener("change", () => {
+        demoMode = demoToggle.checked;
+        demoControls.style.display = demoMode ? "block" : "none";
+        if (demoMode && !demoDate) {
+          demoDate = new Date(realNow);
+          demoInput.value = dateKey(demoDate);
+        }
+        const now = getEffectiveNow();
+        viewYear = now.getFullYear();
+        viewMonth = now.getMonth();
+        renderAll();
+      });
+
+      demoInput.addEventListener("change", () => {
+        if (demoInput.value) {
+          const [yy, mm, dd] = demoInput.value.split("-").map(Number);
+          demoDate = new Date(yy, mm - 1, dd);
+          viewYear = yy;
+          viewMonth = mm - 1;
+          renderAll();
+        }
+      });
+
+      const quickHolidays = [
+        { label: "01.01 🎄", m: 1, d: 1 },
+        { label: "23.02 🛡️", m: 2, d: 23 },
+        { label: "08.03 🌷", m: 3, d: 8 },
+        { label: "01.04 😂", m: 4, d: 1 },
+        { label: "03.07 🇧🇾", m: 7, d: 3 },
+        { label: "07.07 🔥", m: 7, d: 7 },
+        { label: "14.10 💐", m: 10, d: 14 },
+        { label: "21.10 👔", m: 10, d: 21 },
+        { label: "31.10 🎃", m: 10, d: 31 },
+        { label: "02.11 🕯️", m: 11, d: 2 },
+        { label: "29.11 🏆", m: 11, d: 29 }
+      ];
+
+      const chipsBox = document.getElementById("holidayChips");
+      quickHolidays.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dev-chip";
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          const y = viewYear || realNow.getFullYear();
+          demoDate = new Date(y, item.m - 1, item.d);
+          demoInput.value = dateKey(demoDate);
+          viewYear = y;
+          viewMonth = item.m - 1;
+          renderAll();
+          document.getElementById("settingsModal").classList.remove("open");
+          openDayCard(demoDate);
+        });
+        chipsBox.appendChild(btn);
+      });
+
+      window.onload = function () {
+        document.getElementById("versionFooter").textContent = `v${APP_VERSION} • ФБК БЕЛ`;
+        initOnboarding();
+        initParticles(MONTH_THEMES[viewMonth].particle);
+        animateParticles();
+        renderAll();
+      };
+    })();
+  </script>
+</body>
+</html>
